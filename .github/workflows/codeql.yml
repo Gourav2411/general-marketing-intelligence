@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-      - uses: github/codeql-action/init@fddeee1a7ece751b577e409a89057319e3172939
+      - uses: github/codeql-action/init@394261f58ca899c6084b9e4e4e20d50ca22a19f7
         with:
           languages: javascript-typescript
       - uses: github/codeql-action/analyze@fddeee1a7ece751b577e409a89057319e3172939
