@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
-import {join} from "node:path";
+import {join,resolve} from "node:path";
 import {Client} from "@modelcontextprotocol/sdk/client/index.js";
 import {StdioClientTransport} from "@modelcontextprotocol/sdk/client/stdio.js";
 
@@ -33,5 +33,7 @@ try{
   const result=await client.callTool({name,arguments:args});assert.ok(!result.isError,`${name} failed from the installed package`);
  }
  await client.close();
+ const imported=execFileSync(join(project,"node_modules",".bin",manifest.name),["import",resolve("test-upload")],{cwd:project,encoding:"utf8",env:{PATH:process.env.PATH,HOME:home}});
+ assert.ok(imported.includes(join(home,".general-marketing-intelligence","data")),"npm imports must be stored outside the package");
 }finally{rmSync(root,{recursive:true,force:true})}
 console.log("Packed npm install, registry identity and packaged tool checks passed.");
