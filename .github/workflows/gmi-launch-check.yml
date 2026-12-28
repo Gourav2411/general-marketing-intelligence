@@ -1,0 +1,52 @@
+name: GMI daily launch check
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '33 12 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: gmi-launch-check
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Limit to Dec 29 through Jan 7 IST
+        id: window
+        run: |
+          day=$(TZ=Asia/Kolkata date +%Y%m%d)
+          if (( day >= 20261229 && day <= 20270107 )); then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.window.outputs.active == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - if: steps.window.outputs.active == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 22
+      - name: Install locked dependencies
+        id: install
+        if: steps.window.outputs.active == 'true'
+        run: npm ci
+      - name: Verify release candidate
+        id: suite
+        if: steps.window.outputs.active == 'true'
+        run: npm run verify
+      - name: Check container build
+        id: image
+        if: always() && steps.window.outputs.active == 'true' && hashFiles('Dockerfile') != ''
+        run: docker build -t gmi-launch-check .
+      - name: Daily launch report
+        if: always() && steps.window.outputs.active == 'true'
+        run: |
+          {
+            echo "## GMI launch check · $GITHUB_SHA"
+            echo "- Dependencies: ${{ steps.install.outcome }}"
+            echo "- Verification: ${{ steps.suite.outcome }}"
+            echo "- Container build: ${{ steps.image.outcome }}"
+            echo "Remaining manual checks: review pending branches, confirm live connector readiness and approve release."
+          } >> "$GITHUB_STEP_SUMMARY"
