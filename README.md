@@ -45,7 +45,7 @@ Evidence -> Diagnose -> Decide -> Act -> Learn
                 +---- updated prior--+
 ```
 
-In under a minute: the system retrieves governed evidence, builds a tenant-scoped marketing graph, calculates the diagnosis, ranks precedents by structural transferability, exposes disagreement across nine independent evaluators, records the human decision, controls any action through risk-tiered approval, and learns only after an explicit outcome is recorded.
+In under a minute: the system retrieves governed evidence, builds a tenant-scoped marketing graph, calculates the diagnosis, ranks precedents by structural transferability, exposes disagreement across nine rule-based evaluations, records the human decision, controls any action through risk-tiered approval, and learns only after an explicit outcome is recorded.
 
 The current development version provides 62 MCP tools. It adds executable decision/outcome/learning records, automatic nine-evaluator councils in executive tools, optional embedding retrieval, SQLite local persistence, an optional Postgres hosted repository, complete tool-call telemetry, decision-oriented monitoring and one tightly bounded HubSpot task action. Read-only reporting remains the default and all consequential actions remain human-approved.
 
@@ -83,7 +83,7 @@ The MCP server retrieves and normalizes evidence. Deterministic TypeScript funct
 | Evidence governance | Tenant-scoped SQLite/Postgres warehouse, immutable normalized evidence, versioned lineage, retention/export/deletion controls and decision reconstruction |
 | Canonical semantics | Versioned entity and metric definitions, evidence tiers and governed cross-source campaign, page, channel and lifecycle identities |
 | AI safety | Typed observed, calculated, proposed and external-reference numbers; structured validation, prompt-injection boundaries and deterministic fallback |
-| Strategic intelligence | Inspectable precedent transferability, provenance-bearing historical cases, nine independent evaluators, disagreement synthesis and red-team review |
+| Strategic intelligence | Inspectable precedent transferability, provenance-bearing historical cases, nine rule-based evaluations, disagreement synthesis and red-team review |
 | Account learning | Tenant-scoped Decision, Outcome and Learning records; no learning claim without an explicit measured outcome |
 | Continuous monitoring | Idempotent evidence cycles, resumable checkpoints, connector/freshness/anomaly/pacing/leakage/decay signals and deduplicated alerts tied to business decisions |
 | Marketing graph | Typed canonical entities and relationships with stable IDs, cross-source provenance, serialization and tenant isolation |
@@ -112,7 +112,7 @@ The server never changes advertising budgets, publishes content or sends email. 
 
 See [`docs/INTELLIGENCE_LAYER.md`](docs/INTELLIGENCE_LAYER.md) for ontology v2, evidence grading, rights review, staged contributions, duplicate detection, the 250-case release gate, private learning and evaluation limits. The seed corpus demonstrates the system; it is deliberately not presented as exhaustive knowledge of marketing history.
 
-Architecture guides: [`ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md), [`SEMANTIC_LAYER.md`](docs/SEMANTIC_LAYER.md), [`EVIDENCE_WAREHOUSE.md`](docs/EVIDENCE_WAREHOUSE.md), [`MARKETING_GRAPH.md`](docs/MARKETING_GRAPH.md), [`DECISION_LOOP.md`](docs/DECISION_LOOP.md), [`EVALUATIONS.md`](docs/EVALUATIONS.md) and [`RISK_MODEL.md`](docs/RISK_MODEL.md).
+Architecture guides: [`PRODUCTION_SYSTEM.md`](docs/PRODUCTION_SYSTEM.md), [`ARCHITECTURE_V2.md`](docs/ARCHITECTURE_V2.md), [`SEMANTIC_LAYER.md`](docs/SEMANTIC_LAYER.md), [`EVIDENCE_WAREHOUSE.md`](docs/EVIDENCE_WAREHOUSE.md), [`MARKETING_GRAPH.md`](docs/MARKETING_GRAPH.md), [`DECISION_LOOP.md`](docs/DECISION_LOOP.md), [`EVALUATIONS.md`](docs/EVALUATIONS.md) and [`RISK_MODEL.md`](docs/RISK_MODEL.md).
 
 Corpus and review guides: [`CORPUS_250_ROADMAP.md`](docs/CORPUS_250_ROADMAP.md) and [`HUMAN_EVALUATION_RUBRIC.md`](docs/HUMAN_EVALUATION_RUBRIC.md).
 
@@ -124,7 +124,7 @@ Any executable action must pass through preview, the user's exact `APPROVE <appr
 
 ## Quick start
 
-Requires Node.js 20+.
+Requires Node.js >=20 and <23.
 
 ```bash
 git clone https://github.com/Gourav2411/general-marketing-intelligence.git

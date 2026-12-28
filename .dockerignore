@@ -1,0 +1,13 @@
+.git
+.github
+.hosted-data
+.general-marketing-intelligence
+coverage
+dist
+node_modules
+setup-output
+videos
+*.log
+.env
+.env.*
+!/.env.example
