@@ -6,13 +6,17 @@
   "description": "A reusable MCP decision layer for direct Google and CSV-backed marketing intelligence.",
   "license": "Apache-2.0",
   "author": "Gourav Kondadadi",
-  "mcpName": "io.github.gourav2411/general-marketing-intelligence",
+  "mcpName": "io.github.Gourav2411/general-marketing-intelligence",
   "bin": {
     "general-marketing-intelligence": "dist/stdio.js"
   },
   "files": [
     "dist/",
     "config/",
+    "context/marketing.md",
+    "data/conversions.csv",
+    "data/google-ads.csv",
+    "data/search-console.csv",
     "knowledge/",
     "skills/",
     "templates/",
@@ -42,6 +46,7 @@
   ],
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
     "start": "node dist/stdio.js",
     "start:hosted": "node dist/hosted.js",
     "dev": "tsx src/stdio.ts",
@@ -65,6 +70,7 @@
     "test:connectors": "node scripts/connectors-test.mjs",
     "test:mcp": "node scripts/smoke-test.mjs",
     "test:hosted": "node scripts/hosted-security-test.mjs",
+    "test:package": "node scripts/package-install-test.mjs",
     "test:schema": "node scripts/schema-compat-test.mjs",
     "test:actions": "node scripts/action-approval-test.mjs",
     "test:action-risk-v2": "node scripts/action-risk-v2-test.mjs",
@@ -95,7 +101,7 @@
     "coverage": "npm run build && c8 --all --src dist/hosted --reporter=text --reporter=lcov node scripts/hosted-security-test.mjs",
     "license:check": "node scripts/license-check.mjs",
     "test": "npm run build && npm run test:marketing && npm run test:ai && npm run test:local && npm run test:google && npm run test:connectors && npm run test:mcp && npm run test:hosted && npm run test:schema && npm run test:actions && npm run test:strategy && npm run test:dashboard && npm run test:dashboard:google && npm run test:ad-strategy && npm run test:platforms && npm run test:intelligence && npm run test:corpus",
-    "verify": "npm run build && npm run typecheck && npm run test:marketing && npm run test:ai && npm run test:local && npm run test:google && npm run test:connectors && npm run test:mcp && npm run test:hosted && npm run test:schema && npm run test:actions && npm run test:action-risk-v2 && npm run test:hubspot-action && npm run test:sensitive-logging && npm run test:runtime-paths && npm run test:monitoring && npm run test:context-memory && npm run test:semantic-layer && npm run test:warehouse && npm run test:strategy && npm run test:dashboard && npm run test:dashboard:google && npm run test:ad-strategy && npm run test:platforms && npm run test:intelligence && npm run test:corpus && npm run test:architecture-v2 && npm run knowledge:validate && npm run benchmark:intelligence && npm run benchmark:decision-system && npm run license:check"
+    "verify": "npm run build && npm run typecheck && npm run test:marketing && npm run test:ai && npm run test:local && npm run test:google && npm run test:connectors && npm run test:mcp && npm run test:hosted && npm run test:schema && npm run test:package && npm run test:actions && npm run test:action-risk-v2 && npm run test:hubspot-action && npm run test:sensitive-logging && npm run test:runtime-paths && npm run test:monitoring && npm run test:context-memory && npm run test:semantic-layer && npm run test:warehouse && npm run test:strategy && npm run test:dashboard && npm run test:dashboard:google && npm run test:ad-strategy && npm run test:platforms && npm run test:intelligence && npm run test:corpus && npm run test:architecture-v2 && npm run knowledge:validate && npm run benchmark:intelligence && npm run benchmark:decision-system && npm run license:check"
   },
   "dependencies": {
     "@google-analytics/data": "7.1.0",
@@ -106,7 +112,7 @@
     "jose": "6.2.10",
     "openai": "7.8.0",
     "pg": "^8.23.0",
-    "zod": "3.25.76"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",

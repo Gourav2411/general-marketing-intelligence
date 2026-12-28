@@ -15,8 +15,16 @@
 - Added semantic annotations to normalized Google evidence, a JSON configuration contract and compatibility tests that prevent platform events or attributed values from silently becoming CRM revenue.
 - Added a shared AI-guided setup playbook with repository entry points for Claude and Codex, connector routing, least-privilege rules, client-specific configuration and layered verification.
 
+### Fixed
+
+- Fixed the npm package crashing on startup because the demo CSVs and marketing context were not included.
+- Matched the MCP Registry namespace to the GitHub login's exact case, which the registry requires.
+- Corrected the `DATA_MODE` description in `server.json`.
+
 ### Security
 
+- Added read-only, destructive and external-access annotations to every tool; unreviewed tools are advertised as destructive.
+- Upgraded zod to 4.6.7 and refreshed nine transitive dependencies, clearing all production audit advisories.
 - Updated the MCP SDK and patched transitive networking dependencies for the current production audit advisories.
 
 - Added deterministic account-context retrieval ranked by relevance, recency and outcome strength, with provenance IDs and bounded prompt context.

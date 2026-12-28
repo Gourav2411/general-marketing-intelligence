@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.gourav2411/general-marketing-intelligence",
+  "name": "io.github.Gourav2411/general-marketing-intelligence",
   "title": "General Marketing Intelligence",
   "description": "Evidence-led marketing decisions, monitoring and human-approved actions for MCP clients.",
   "websiteUrl": "https://github.com/Gourav2411/general-marketing-intelligence",
@@ -21,7 +21,7 @@
       "environmentVariables": [
         {
           "name": "DATA_MODE",
-          "description": "Evidence mode: demo, upload, or live.",
+          "description": "Evidence mode: demo (bundled synthetic data) or live (configured connectors).",
           "isRequired": false,
           "isSecret": false,
           "default": "demo"
