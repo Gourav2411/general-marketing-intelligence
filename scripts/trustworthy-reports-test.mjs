@@ -27,15 +27,18 @@ opportunity,3,${recent},,Closed Lost,A,x,x,Bakery,7000,0,false
    assert.match((await call("build_growth_bet",{segment:"smb"})).text,/Growth Bet — SMB/);
    const [audit,review,budget,bet,brief]=(await Promise.all([call("audit_paid_search"),call("paid_performance_review"),call("budget_allocator",{incremental_budget:100000}),call("build_growth_bet",{segment:"Enterprise",budget:100000}),call("weekly_growth_brief")])).map(row=>row.text);
    for(const text of [audit,review])assert.match(text,/### Enterprise Workflow[\s\S]*?Run a controlled scale test[\s\S]*### Mid-Market Productivity[\s\S]*?Hold and validate/);
-   for(const text of [budget,bet,brief]){assert.match(text,/\*\*Cap:\*\* \$18,000/);assert.match(text,/\*\*First tranche:\*\* \$4,500/);assert.match(text,/Stop rule:\*\* not set/)}
+   for(const text of [budget,bet,brief]){assert.match(text,/\*\*Cap:\*\* \$18,000/);assert.match(text,/\*\*First tranche:\*\* \$4,500/);assert.match(text,/Stop rule:\*\* not set/);assert.doesNotMatch(text,/weekly release|weekly tranche/i)}
    assert.match(budget,/\$82,000 — Reserve/);
    const ruled=(await call("budget_allocator",{incremental_budget:10000,max_cost_per_sql:5000,maturity_days:30})).text;
-   assert.match(ruled,/\*\*Cap:\*\* \$8,500/);assert.match(ruled,/baseline already breaches/);assert.match(ruled,/37 days after launch/);
+   assert.match(ruled,/\*\*Cap:\*\* \$8,500/);assert.match(ruled,/baseline already breaches/);assert.match(ruled,/30 days after the first tranche is fully spent/);
    assert.match((await call("build_growth_bet",{segment:"Mid-Market"})).text,/do not add paid budget/);
    const experiment=async(bs,cs,bc,cc,extra={})=>(await call("experiment_review",{name:"T",baseline_spend:bs,current_spend:cs,baseline_conversions:bc,current_conversions:cc,...extra})).text;
    assert.match(await experiment(100,100,2,3),/Decision:\*\* INSUFFICIENT EVIDENCE/);
    assert.match(await experiment(1000,1000,100,115),/Decision:\*\* INSUFFICIENT EVIDENCE/);
    assert.match(await experiment(1000,1000,200,300),/Decision:\*\* SCALE CONTROLLED/);
+   const partial=await experiment(1000,1000,200,250);assert.match(partial,/Decision:\*\* CONTINUE TEST/);assert.match(partial,/positive lift:\*\* Yes/);assert.match(partial,/Clears the 10\.0% target:\*\* Not established/);assert.match(partial,/independent Poisson counts and spend as fixed/);
+   assert.match(await experiment(1000,1000,200,250,{success_threshold:0}),/Decision:\*\* SCALE CONTROLLED/);
+   const fell=await experiment(1000,1000,300,200,{success_threshold:-.4});assert.match(fell,/Decision:\*\* INSUFFICIENT EVIDENCE/);assert.match(fell,/positive lift:\*\* No, it fell/);
    assert.match(await experiment(1000,1000,300,200),/Decision:\*\* ITERATE OR STOP/);
    assert.match(await experiment(1000,2000,200,600,{baseline_pipeline:1000,current_pipeline:1500}),/Decision:\*\* INSUFFICIENT EVIDENCE/);
    assert.match((await call("marketing_intelligence_router",{question:"Why did my organic traffic drop?"})).text,/google_search_console_report/);
@@ -58,6 +61,8 @@ opportunity,3,${recent},,Closed Lost,A,x,x,Bakery,7000,0,false
  const imported=cli("cli","import",resolve("test-upload"));assert.equal(imported.status,0,imported.stderr);
  for(const file of ["search-console.csv","google-ads.csv","conversions.csv"])assert.ok(existsSync(join(imported.stdout.match(/Imported into (.+)/)[1],file)));
  await session("cli",{DATA_MODE:"local"},async call=>assert.match((await call("growth_snapshot")).text,/supplied by the operator/));
+ await session("cli",{DATA_MODE:"local",GMI_DATA_MODE:"demo"},async call=>{const {text}=await call("growth_snapshot");assert.match(text,/Synthetic demo data only.*Imported CSV files are turned off/);assert.match(text,demoPipeline);assert.doesNotMatch(text,/supplied by the operator/)});
+ const misspelt=spawnSync(process.execPath,[entry],{encoding:"utf8",timeout:20000,cwd:root,input:"",env:{...baseEnv("cli"),DATA_MODE:"local",GMI_DATA_MODE:"dmeo"}});assert.notEqual(misspelt.status,0);assert.match(misspelt.stderr,/GMI_DATA_MODE accepts only "demo"/);
  const {retrievePrecedents}=await import("../dist/intelligence/knowledge.js"),question="How should a B2B SaaS company expand enterprise adoption?";
  assert.deepEqual(retrievePrecedents(question,5,undefined,{objective:undefined,industry:undefined}),retrievePrecedents(question));
 }finally{rmSync(root,{recursive:true,force:true})}

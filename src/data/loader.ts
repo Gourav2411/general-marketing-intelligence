@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { parse } from "csv-parse/sync";
 import type { AdsRow, ConversionRow, SearchRow } from "../types.js";
 import { connectedSources, dataMode } from "../connectors/config.js";
-import { bundledDataDirectory, localDataDirectory } from "./files.js";
+import { bundledDataDirectory, demoOnly, localDataDirectory } from "./files.js";
 
 /** Decided once, when the rows are read, so labels always describe the rows actually loaded. */
 export const usingLocalData = dataMode()==="local";
@@ -17,7 +17,7 @@ function load<T>(file:string):T[] {
 export const data = { search:load<SearchRow>("search-console.csv"), ads:load<AdsRow>("google-ads.csv"), conversions:load<ConversionRow>("conversions.csv") };
 export function dataLabel():string {
   if(usingLocalData)return "Local CSV data supplied by the operator. Verify source, freshness and definitions before making decisions.";
-  const missing=localRequested?" DATA_MODE=local was requested, but the three imported CSV files were not found.":"",sources=connectedSources();
+  const missing=localRequested?demoOnly?" Imported CSV files are turned off on this server.":" DATA_MODE=local was requested, but the three imported CSV files were not found.":"",sources=connectedSources();
   return `Synthetic demo data only. No production data was used.${missing}${sources.length?` Your connected sources (${sources.join(", ")}) are not included in these figures.`:""}`;
 }
 export class UnknownSelectionError extends Error {}

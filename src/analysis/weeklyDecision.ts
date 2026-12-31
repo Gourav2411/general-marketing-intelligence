@@ -22,10 +22,10 @@ export function renderWeeklyDecision(plan:BudgetPlan,options:DecisionOptions={})
 **Decision:** run a controlled scale test on ${campaigns.map(row=>row.campaign).join(", ")}.  
 **Baseline:** ${money(baseline)} per SQL (${sqls} SQLs from ${money(spend)} spend).  
 **Cap:** ${money(deployed)} in total, at most ${Math.max(...campaigns.map(row=>row.change))}% above observed spend. This is a limit, not a forecast.  
-**First tranche:** ${money(tranche)}, one of ${TRANCHES} weekly releases. At the baseline rate it would produce about ${(tranche/baseline).toFixed(1)} SQLs, and the full cap about ${(deployed/baseline).toFixed(1)}, so treat early results as directional.  
+**First tranche:** ${money(tranche)}, one of ${TRANCHES} equal releases. The data does not say what period the observed spend covers, so set the pace against your normal spend rate. At the baseline rate it would produce about ${(tranche/baseline).toFixed(1)} SQLs, and the full cap about ${(deployed/baseline).toFixed(1)}, so treat early results as directional.  
 **Stop rule:** ${maxCostPerSql===undefined?"not set. Supply \`max_cost_per_sql\`, the most you can afford per SQL, before spending.":`stop releasing budget if matured cost per SQL is above ${money(maxCostPerSql)}.${baseline>maxCostPerSql?" **The baseline already breaches this, so do not release the first tranche.**":""}`}  
 **Scale rule:** release the next tranche only after the previous one has matured and stayed within the stop rule.  
-**Review date:** ${maturityDays===undefined?"not set. Supply \`maturity_days\`, the usual number of days from click to SQL.":`${7+maturityDays} days after launch (7 days of spend plus ${maturityDays} for leads to mature).`}
+**Review date:** ${maturityDays===undefined?"not set. Supply \`maturity_days\`, the usual number of days from click to SQL.":`${maturityDays} days after the first tranche is fully spent, so its leads have time to mature.`}
 
 Past pipeline/spend does not prove that extra spend will return the same. Human approval is required before any budget change.`;
 }

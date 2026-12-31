@@ -5,6 +5,7 @@
 ### Added
 
 - Added `import`, `--help` and `--version` commands to the npm executable, with imports stored outside the package (`GMI_DATA_DIR` overrides the location).
+- Added `GMI_DATA_MODE=demo`, which stops a shared server from loading imported CSV files.
 - Added a weekly paid decision with baseline, cap, first tranche, stop rule, scale rule and review date.
 - Added an Official MCP Registry `server.json` manifest and npm ownership metadata.
 - Added a public npm executable definition for the local stdio server so registry clients can install it consistently.
