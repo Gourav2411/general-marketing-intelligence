@@ -1,6 +1,6 @@
 # Hosted edition reference architecture
 
-The hosted entry point is a security-focused reference implementation, not a turnkey SaaS. It preserves the local stdio server and adds a stateless Streamable HTTP resource endpoint at `/mcp`. Health and OAuth protected-resource metadata endpoints are also provided.
+The hosted entry point is a security-focused reference implementation, not a turnkey SaaS. It preserves the local stdio server and adds a stateless Streamable HTTP resource endpoint at `/mcp`. Health, readiness and OAuth protected-resource metadata endpoints are also provided. See [PRODUCTION_SYSTEM.md](PRODUCTION_SYSTEM.md) for the complete capability map and acceptance gates.
 
 Before exposing it to users, deploy it behind TLS and a trusted reverse proxy, connect an OAuth 2.1/OpenID Connect authorization server, replace the filesystem credential and audit adapters with production KMS/secret-manager/database services, and complete an independent security review. The process binds to `127.0.0.1` intentionally.
 
@@ -8,7 +8,8 @@ Before exposing it to users, deploy it behind TLS and a trusted reverse proxy, c
 
 - The authorization server issues signed access tokens. This project is a resource server; it does not issue tokens.
 - Tokens are verified against an HTTPS JWKS URL and constrained by issuer, audience and `RS256`/`ES256` algorithms.
-- Each token must contain `sub`, `tenant_id`, `roles` and `sources` claims. Supported roles are `viewer`, `analyst` and `admin`.
+- Each token must contain `sub`, `tenant_id`, `account_id`, `roles` and `sources` claims. Supported roles are `viewer`, `analyst` and `admin`.
+- Every MCP tool has an explicit fail-closed hosted policy. Viewers read, analysts can create evidence/decision state and previews, and only admins can approve or execute enabled adapters.
 - Token source permissions are intersected with the tenant's configured sources before a tool call.
 - Tenant records are separately encrypted with AES-256-GCM. Tenant ID is authenticated as additional data and filenames are SHA-256 tenant hashes.
 - Revocation destroys stored credential values immediately. Revoked envelopes are removed after `HOSTED_RETENTION_DAYS` when accessed.
@@ -22,6 +23,7 @@ The current MCP TypeScript SDK documents Streamable HTTP for remote servers and 
 ```text
 HOSTED_PUBLIC_URL=https://mcp.example.com
 HOSTED_ALLOWED_ORIGINS=https://claude.ai,https://chatgpt.com
+HOSTED_ALLOWED_HOSTS=mcp.example.com
 HOSTED_ISSUER=https://identity.example.com/
 HOSTED_AUDIENCE=https://mcp.example.com/mcp
 HOSTED_JWKS_URL=https://identity.example.com/.well-known/jwks.json
@@ -30,6 +32,7 @@ HOSTED_DATA_DIR=/private/persistent/path
 HOSTED_PORT=3000
 HOSTED_RATE_LIMIT_PER_MINUTE=60
 HOSTED_RETENTION_DAYS=30
+HOSTED_MAX_BODY_BYTES=1000000
 ```
 
 Generate the local development encryption key without printing it into application logs. Store production keys in a managed KMS/secret manager and inject them at runtime.
@@ -57,7 +60,7 @@ npm run tenant:admin -- status acme
 npm run tenant:admin -- revoke acme
 ```
 
-Start with `npm run build && npm run start:hosted`. Terminate TLS at the proxy, forward only expected headers, enforce request-body limits, and block direct access to the loopback listener.
+Start with `npm run build && npm run start:hosted`, or build the included `Dockerfile`. Terminate TLS at the proxy, forward only expected headers, enforce request-body limits, and block direct access to the loopback listener.
 
 ## Production acceptance checklist
 
