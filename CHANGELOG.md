@@ -4,6 +4,9 @@
 
 ### Added
 
+- Added `import`, `--help` and `--version` commands to the npm executable, with imports stored outside the package (`GMI_DATA_DIR` overrides the location).
+- Added `GMI_DATA_MODE=demo`, which stops a shared server from loading imported CSV files.
+- Added a weekly paid decision with baseline, cap, first tranche, stop rule, scale rule and review date.
 - Added an Official MCP Registry `server.json` manifest and npm ownership metadata.
 - Added a public npm executable definition for the local stdio server so registry clients can install it consistently.
 - Added idempotent, tenant-scoped monitoring cycles with SQLite job state, evidence checkpoints and safe retry behavior.
@@ -20,6 +23,16 @@
 - Fixed the npm package crashing on startup because the demo CSVs and marketing context were not included.
 - Matched the MCP Registry namespace to the GitHub login's exact case, which the registry requires.
 - Corrected the `DATA_MODE` description in `server.json`.
+- Made the Google Ads developer token optional, since Google sunset it on September 9, 2026.
+- Labelled reports by the data actually loaded, and stopped demo figures appearing beside connected data.
+- Stopped reports suggesting a CSV import on servers where imported files are turned off.
+- Stopped counting won and lost CRM deals as open pipeline.
+- Returned an error listing valid options for unknown segments and opportunities instead of substituting another segment.
+- Made the paid audit, performance review, budget allocator and growth bet give the same call per campaign. Added budget is now capped at the audit's suggested increase, and no budget is assumed when none is supplied.
+- Required enough conversions before an experiment review gives a verdict, and compared pipeline per unit of spend.
+- Made strategy lenses abstain without a supplied score, and stopped counting lenses that share a score as separate votes.
+- Restored the inferred context in precedent retrieval, and routed organic traffic questions to Search Console and GA4.
+- Reported setup as demo-only when no data is connected.
 
 ### Security
 
