@@ -1,0 +1,38 @@
+name: Docker startup
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: docker build -t gmi-smoke .
+      - name: Check hosted startup with disposable credentials
+        run: |
+          set -eu
+          export HOSTED_ENCRYPTION_KEY="$(openssl rand -base64 32)"
+          docker run -d --name gmi-check -p 127.0.0.1::3000 \
+            -e HOSTED_ENCRYPTION_KEY -e HOSTED_PUBLIC_URL=https://gmi.example.com \
+            -e HOSTED_ALLOWED_ORIGINS=https://gmi.example.com \
+            -e HOSTED_ISSUER=https://issuer.example.com/ -e HOSTED_AUDIENCE=gmi \
+            -e HOSTED_JWKS_URL=https://issuer.example.com/keys gmi-smoke
+          trap 'if [ "$?" != 0 ]; then docker logs --tail 20 gmi-check; fi; docker rm -f gmi-check' EXIT
+          for attempt in {1..45}; do
+            status=$(docker inspect -f '{{.State.Health.Status}}' gmi-check)
+            if [ "$status" = healthy ]; then break; fi
+            test "$(docker inspect -f '{{.State.Running}}' gmi-check)" = true
+            sleep 1
+          done
+          test "$status" = healthy
+          url="http://$(docker port gmi-check 3000/tcp)"
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -H 'Host: gmi.example.com' "$url/readyz" | grep -q '"status":"ready"'
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -H 'Host: gmi.example.com' -H 'Content-Type: application/json' -d '{}' "$url/mcp")" = 401
+          docker exec gmi-check node -e 'if(process.getuid()===0)process.exit(1)'
+          docker stop -t 15 gmi-check
+          test "$(docker inspect -f '{{.State.ExitCode}}' gmi-check)" = 0

@@ -118,15 +118,14 @@ Google Ads uses a separate OAuth identity from the GSC/GA4 service account.
 3. Complete Google's user-authentication flow for the `https://www.googleapis.com/auth/adwords` scope and securely store the refresh token.
 4. Record the customer ID without spaces or hyphens.
 5. If access is through a manager, record that ID as `GOOGLE_ADS_LOGIN_CUSTOMER_ID`.
-6. This release still requires a non-empty `GOOGLE_ADS_DEVELOPER_TOKEN` compatibility value before it starts the connector. Google states developer tokens were sunset on September 9, 2026 and access levels now follow the OAuth credential's Cloud project. Existing users may supply their former token; new users should follow Google's current onboarding guidance. A future connector revision will remove this local compatibility check.
+6. No developer token is needed. Google sunset them on September 9, 2026, and access levels now follow the OAuth credential's Cloud project. If you already set `GOOGLE_ADS_DEVELOPER_TOKEN`, it is still sent.
 
 ```json
 "GOOGLE_ADS_CUSTOMER_ID": "1234567890",
 "GOOGLE_ADS_CLIENT_ID": "YOUR_OAUTH_CLIENT_ID",
 "GOOGLE_ADS_CLIENT_SECRET": "YOUR_OAUTH_CLIENT_SECRET",
 "GOOGLE_ADS_REFRESH_TOKEN": "YOUR_REFRESH_TOKEN",
-"GOOGLE_ADS_LOGIN_CUSTOMER_ID": "OPTIONAL_MANAGER_ID",
-"GOOGLE_ADS_DEVELOPER_TOKEN": "REQUIRED_BY_V1_11_CONNECTOR_COMPATIBILITY"
+"GOOGLE_ADS_LOGIN_CUSTOMER_ID": "OPTIONAL_MANAGER_ID"
 ```
 
 References: [Google Ads user authentication](https://developers.google.com/google-ads/api/docs/oauth/user-authentication), [Google Ads API access changes](https://developers.google.com/google-ads/api/docs/api-policy/developer-token).
