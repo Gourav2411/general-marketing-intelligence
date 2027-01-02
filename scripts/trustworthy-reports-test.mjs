@@ -48,7 +48,9 @@ opportunity,3,${recent},,Closed Lost,A,x,x,Bakery,7000,0,false
    assert.match(scored,/2 supplied score\(s\) read by 4 of 9 lenses/);assert.match(scored,/tied/);
   }),
   session("missing",{DATA_MODE:"local"},async call=>{const {text}=await call("growth_snapshot");assert.match(text,/Synthetic demo data only.*DATA_MODE=local was requested/);assert.doesNotMatch(text,/supplied by the operator/)}),
+  session("shared",{GENERIC_CRM_CSV:crm,GMI_DATA_MODE:"demo"},async call=>{const {text}=await call("growth_snapshot");assert.match(text,/imported files are turned off on this server/);assert.doesNotMatch(text,/import <folder>|DATA_MODE=local|6,180,000/)}),
   session("crm",{GENERIC_CRM_CSV:crm},async call=>{
+   assert.match((await call("growth_snapshot")).text,/import <folder>.*DATA_MODE=local/);
    for(const tool of ["growth_snapshot","weekly_growth_brief","opportunity_radar","find_seo_opportunities"]){const {text}=await call(tool);assert.doesNotMatch(text,/6,180,000|Enterprise|No production data/,`${tool} mixed demo with connected data`);assert.match(text,/CRM open pipeline \| 5000\.00/)}
    const review=(await call("executive_growth_review")).text;assert.match(review,/Open pipeline observed: \*\*5000\.00/);assert.match(review,/revenue observed: \*\*3000\.00/);assert.doesNotMatch(review,/independent evaluator/i);
    assert.match((await call("audit_paid_search")).text,/connected sources \(Generic CRM CSV\) are not included/);

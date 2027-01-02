@@ -14,7 +14,7 @@ GSC + GA4 + GOOGLE ADS + CRM APIs/CSV
      OPTIONAL MODEL INTERPRETATION
 ```
 
-The CSV layer supplies Search Console-shaped demand, paid campaign economics and conversion/pipeline records. `DATA_MODE=demo` reads bundled synthetic examples; `DATA_MODE=local` reads validated imports from `data/local`.
+The CSV layer supplies Search Console-shaped demand, paid campaign economics and conversion/pipeline records. `DATA_MODE=demo` reads bundled synthetic examples; `DATA_MODE=local` reads validated imports from `data/local` in a source checkout, or outside the installed package for npm users (`GMI_DATA_DIR` overrides the location).
 
 TypeScript owns arithmetic, normalization, ranking, thresholds, opportunity states and allocations. MCP exposes 32 tools over stdio with human-readable text and structured content. OpenAI is optional and may interpret a bounded evidence packet, but cannot replace deterministic output. Responses are schema-validated, retried once and rejected if they introduce unseen numbers.
 

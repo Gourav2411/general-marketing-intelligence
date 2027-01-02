@@ -25,6 +25,7 @@
 - Corrected the `DATA_MODE` description in `server.json`.
 - Made the Google Ads developer token optional, since Google sunset it on September 9, 2026.
 - Labelled reports by the data actually loaded, and stopped demo figures appearing beside connected data.
+- Stopped reports suggesting a CSV import on servers where imported files are turned off.
 - Stopped counting won and lost CRM deals as open pipeline.
 - Returned an error listing valid options for unknown segments and opportunities instead of substituting another segment.
 - Made the paid audit, performance review, budget allocator and growth bet give the same call per campaign. Added budget is now capped at the audit's suggested increase, and no budget is assumed when none is supplied.

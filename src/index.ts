@@ -44,6 +44,7 @@ import {synthesizeEvaluations} from "./evaluators/synthesis.js";
 import {evaluateExecutiveBundle,renderEvaluationSynthesis,renderExecutiveCheck} from "./evaluators/executive.js";
 import { connectedSources } from "./connectors/config.js";
 import { openPipelineValue } from "./connectors/crm/types.js";
+import { demoOnly } from "./data/files.js";
 import { UnknownSelectionError, usingLocalData } from "./data/loader.js";
 import {emitTelemetry} from "./observability/telemetry.js";
 import {toolAnnotations} from "./registry/annotations.js";
@@ -65,7 +66,7 @@ const liveInput={include_live_google:z.boolean().default(true),live_days:z.numbe
 const enrich=async(csvReport:()=>string,include:boolean,days:number,limit=3)=>{
  const sources=connectedSources();if(!include)return {markdown:csvReport(),bundle:undefined,csvIncluded:true};
  const bundle=await getCommercialBundle({days,rowLimit:250}),csvIncluded=usingLocalData||!sources.length;
- let report=`> Connected sources: ${sources.join(", ")}. Synthetic demo figures are left out. To add the CSV-based analysis, import your own files (\`general-marketing-intelligence import <folder>\`) and set DATA_MODE=local.`;
+ let report=`> Connected sources: ${sources.join(", ")}. Synthetic demo figures are left out. ${demoOnly?"The CSV-based analysis is not available because imported files are turned off on this server.":"To add the CSV-based analysis, import your own files (\`general-marketing-intelligence import <folder>\`) and set DATA_MODE=local."}`;
  if(csvIncluded)try{report=csvReport()}catch(error){if(!(error instanceof UnknownSelectionError)||!sources.length)throw error;report=`> ${error.message}`}
  return {markdown:`${report}\n\n${renderLiveOpportunities(bundle.google,limit)}\n\n${renderCommercialSignals(bundle)}`,bundle,csvIncluded};
 };

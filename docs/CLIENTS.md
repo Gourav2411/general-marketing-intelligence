@@ -113,7 +113,7 @@ For Google Ads and CRM variables, roles and limitations, see [`CONNECTORS.md`](C
 ## Demo versus local data
 
 - `DATA_MODE=demo`: bundled synthetic examples.
-- `DATA_MODE=local`: files imported into `data/local` using `npm run import:csv -- "/path/to/folder"`.
+- `DATA_MODE=local`: files imported with `general-marketing-intelligence import "/path/to/folder"`, or `npm run import:csv -- "/path/to/folder"` in a source checkout. They are stored in `data/local` in a source checkout, or outside the installed package for npm users (`GMI_DATA_DIR` overrides the location).
 
 The MCP server loads data on startup. Restart the host after importing replacement files.
 
